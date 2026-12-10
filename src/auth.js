@@ -1,4 +1,5 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -6,7 +7,11 @@ import { createInterface } from 'node:readline/promises';
 import { Writable } from 'node:stream';
 import { start, finished } from './runtime.js';
 
-const dedicated = join(process.env.XDG_CONFIG_HOME || join(homedir(), '.config'), 'codex-ligong');
+const config = process.env.XDG_CONFIG_HOME || join(homedir(), '.config');
+const currentHome = join(config, 'ligong');
+const previousHome = join(config, 'codex-ligong');
+// The old and new commands can run side by side against the same credential store.
+const dedicated = !existsSync(currentHome) && existsSync(previousHome) ? previousHome : currentHome;
 const selection = join(dedicated, 'ligong-account.json');
 const nativeHome = () => resolve(process.env.CODEX_HOME || join(homedir(), '.codex'));
 
@@ -72,7 +77,7 @@ export async function login(override, method) {
     method = { 1: 'device-auth', 2: 'browser', 3: 'use-existing', 4: 'with-api-key', 5: 'with-access-token' }[choice];
     if (!method) throw new Error('Unknown login option.');
   }
-  if (!method) throw new Error('Choose a login method; see codex-ligong --help.');
+  if (!method) throw new Error('Choose a login method; see ligong --help.');
   const chosen = method === 'use-existing' ? profile(override || nativeHome()) : profile(override || dedicated);
   await mkdir(chosen.home, { recursive: true, mode: 0o700 });
   if (method === 'use-existing') {
@@ -100,5 +105,5 @@ export async function ensureLogin(override, interactive) {
   const chosen = await selected(override);
   if ((await status(chosen)).ready) return chosen;
   if (interactive) return login(override);
-  throw new Error('Codex is not logged in. Run codex-ligong login in a terminal.');
+  throw new Error('Codex is not logged in. Run ligong login in a terminal.');
 }

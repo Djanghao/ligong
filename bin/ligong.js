@@ -8,10 +8,10 @@ import { ask } from '../src/ask.js';
 import { start, finished, forwardSignals } from '../src/runtime.js';
 
 const version = createRequire(import.meta.url)('../package.json').version;
-const usage = `codex-ligong [run] [options] [task]   Delegate a workspace task
-codex-ligong ask [options] [prompt]  Get a single text response
-codex-ligong login [method]          Select a Codex login
-codex-ligong status                  Show credential location and login status
+const usage = `ligong [run] [options] [task]   Delegate a workspace task
+ligong ask [options] [prompt]  Get a single text response
+ligong login [method]          Select a Codex login
+ligong status                  Show credential location and login status
 
 -C, --cwd DIR        Workspace for run (default: current directory)
 --read-only          Run without workspace writes

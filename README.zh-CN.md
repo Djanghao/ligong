@@ -1,21 +1,21 @@
-![codex-ligong · 力工 — 工业机械臂放下一枚终端键帽](https://raw.githubusercontent.com/Djanghao/codex-ligong/main/docs/cover.webp)
+![ligong · 力工 — 工业机械臂放下一枚终端键帽](https://raw.githubusercontent.com/Djanghao/ligong/main/docs/cover.webp)
 
-从终端、Gemini、Codex 或 Toolbox，把任务交给 Codex。在项目里改代码、跑测试用 `run`；处理一段文字、把结果交回脚本用 `ask`。npm 包已包含官方 Codex CLI。
+力工让终端、Agent 或桌面应用用一条命令派任务。要在项目里改代码、跑测试，用 `run`；要处理一段文字并取回结果，用 `ask`。当前执行后端是 Codex，npm 包已包含官方 Codex CLI。
 
-[English](https://github.com/Djanghao/codex-ligong/blob/main/README.md)
+[English](https://github.com/Djanghao/ligong/blob/main/README.md)
 
 ## 交给力工第一个任务
 
 需要 Node.js 18.18 或更新版本，以及官方 Codex CLI 支持的平台。
 
 ```sh
-npm install -g @djanghao/codex-ligong
+npm install -g @djanghao/ligong
 ```
 
 进入项目目录，直接告诉它要完成什么：
 
 ```sh
-codex-ligong "运行测试，修复失败的用例，再验证一遍"
+ligong "运行测试，修复失败的用例，再验证一遍"
 ```
 
 首次在终端使用时会提示选择登录方式。授权完成后，力工会继续执行刚才的任务。后续调用复用同一份登录。
@@ -31,9 +31,9 @@ codex-ligong "运行测试，修复失败的用例，再验证一遍"
 ### 在项目里工作
 
 ```sh
-codex-ligong -C ./my-project --read-only "追踪一个请求从 HTTP 入口到数据库的过程"
-codex-ligong run --model gpt-6.2-sol --effort high "修复失败的集成测试"
-codex-ligong run --json < task.txt
+ligong -C ./my-project --read-only "追踪一个请求从 HTTP 入口到数据库的过程"
+ligong run --model gpt-6.2-sol --effort high "修复失败的集成测试"
+ligong run --json < task.txt
 ```
 
 默认命令是 `run`，由官方 `codex exec` 在临时会话中执行，允许写入工作目录。只读分析加 `--read-only`。默认使用 `gpt-6.2-sol` 和 `low` 推理强度；用 `--model` 选择账号可用的其他模型。
@@ -41,7 +41,7 @@ codex-ligong run --json < task.txt
 ### 把文字结果交回脚本
 
 ```sh
-printf '%s\n' '把「明天见」翻译成英文。' | codex-ligong ask --json
+printf '%s\n' '把「明天见」翻译成英文。' | ligong ask --json
 ```
 
 返回示例：
@@ -56,14 +56,14 @@ printf '%s\n' '把「明天见」翻译成英文。' | codex-ligong ask --json
 
 | 想做什么 | 命令 |
 | --- | --- |
-| 交互选择登录方式 | `codex-ligong login` |
-| 在手机等其他设备上授权 | `codex-ligong login --device-auth` |
-| 用浏览器登录 | `codex-ligong login --browser` |
-| 复用本机已有的 Codex 登录 | `codex-ligong login --use-existing` |
-| 使用 OpenAI API Key | `printenv OPENAI_API_KEY \| codex-ligong login --with-api-key` |
-| 使用组织签发的 Codex Access Token | `printenv CODEX_ACCESS_TOKEN \| codex-ligong login --with-access-token` |
-| 查看当前账号目录和登录状态 | `codex-ligong status` |
+| 交互选择登录方式 | `ligong login` |
+| 在手机等其他设备上授权 | `ligong login --device-auth` |
+| 用浏览器登录 | `ligong login --browser` |
+| 复用本机已有的 Codex 登录 | `ligong login --use-existing` |
+| 使用 OpenAI API Key | `printenv OPENAI_API_KEY \| ligong login --with-api-key` |
+| 使用组织签发的 Codex Access Token | `printenv CODEX_ACCESS_TOKEN \| ligong login --with-access-token` |
+| 查看当前账号目录和登录状态 | `ligong status` |
 
-专用账号目录是 `~/.config/codex-ligong`，遵循 `XDG_CONFIG_HOME`。原有的 Toolbox 力工账号可直接复用，凭据由 Codex 管理并续期。`--use-existing` 会选用 `$CODEX_HOME` 或 `~/.codex` 中的原生登录。若只想为一次调用指定账号目录，传入 `--codex-home /path/to/profile`。ChatGPT 登录使用所选工作区的订阅额度，API Key 使用对应的 API 账号计费。
+新安装的专用账号目录是 `~/.config/ligong`，遵循 `XDG_CONFIG_HOME`。从 `codex-ligong` 升级会沿用原来的 `~/.config/codex-ligong` 和已选账号，凭据由 Codex 管理并续期。`--use-existing` 会选用 `$CODEX_HOME` 或 `~/.codex` 中的原生登录。若只想为一次调用指定账号目录，传入 `--codex-home /path/to/profile`。ChatGPT 登录使用所选工作区的订阅额度，API Key 使用对应的 API 账号计费。
 
 **用于 Agent 或 CI。** JSON 模式或输入输出被重定向时，缺少凭据会直接报错。调用方分配了伪终端时，可显式加 `--non-interactive` 获得同样的行为。

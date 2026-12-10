@@ -32,7 +32,7 @@ export async function conversation(child, request, cwd) {
     }
   }
   try {
-    await call('initialize', { clientInfo: { name: 'codex_ligong', title: 'Codex Ligong', version: request.version },
+    await call('initialize', { clientInfo: { name: 'ligong', title: 'Ligong', version: request.version },
       capabilities: { experimentalApi: true } });
     send({ method: 'initialized' });
     const thread = await call('thread/start', { model: request.model, allowProviderModelFallback: false,
@@ -59,7 +59,7 @@ export async function conversation(child, request, cwd) {
 }
 
 export async function ask(profile, request) {
-  const cwd = await mkdtemp(join(tmpdir(), 'codex-ligong-'));
+  const cwd = await mkdtemp(join(tmpdir(), 'ligong-'));
   try {
     const flags = ['--disable', 'shell_tool', '--disable', 'unified_exec', '--disable', 'apps',
       '--disable', 'image_generation', '--enable', 'skip_host_skill_discovery', '-c', 'web_search="disabled"'];

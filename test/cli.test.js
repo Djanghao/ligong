@@ -44,7 +44,7 @@ if (args.includes('login')) {
 `);
 
 function cli(env, args, input = '') {
-  const result = spawnSync(process.execPath, [join(temp, 'bin/codex-ligong.js'), ...args],
+  const result = spawnSync(process.execPath, [join(temp, 'bin/ligong.js'), ...args],
     { env: { ...process.env, ...env }, input, encoding: 'utf8', timeout: 10000 });
   assert.ifError(result.error);
   return result;
@@ -54,7 +54,7 @@ test('headless missing login returns an actionable error with no stdout', () => 
   const result = cli({ XDG_CONFIG_HOME: join(temp, 'new') }, ['ask', '--json', 'hello']);
   assert.equal(result.status, 1);
   assert.equal(result.stdout, '');
-  assert.match(result.stderr, /codex-ligong login/);
+  assert.match(result.stderr, /ligong login/);
 });
 
 test('stdin API-key login, independent account, workspace and exit code', () => {
@@ -63,7 +63,7 @@ test('stdin API-key login, independent account, workspace and exit code', () => 
   const result = cli(env, ['-C', temp, '--read-only', '--effort', 'high'], 'piped task');
   assert.equal(result.status, 7);
   const { args, home, input } = JSON.parse(result.stdout);
-  assert.equal(home, join(env.XDG_CONFIG_HOME, 'codex-ligong'));
+  assert.equal(home, join(env.XDG_CONFIG_HOME, 'ligong'));
   assert.equal(input, 'piped task');
   assert.equal(args[args.indexOf('--cd')+1], temp);
   assert.ok(args.includes('read-only'));
@@ -83,11 +83,26 @@ test('existing login selection persists, explicit home remains per-invocation, a
   assert.deepEqual(JSON.parse(result.stdout), { text: 'text from stdin', model: 'sample' });
 });
 
+test('renamed CLI reuses the previous dedicated login and native account selection', () => {
+  const env = { XDG_CONFIG_HOME: join(temp, 'upgrade') };
+  const old = join(env.XDG_CONFIG_HOME, 'codex-ligong');
+  mkdirSync(old, { recursive: true });
+  writeFileSync(join(old, 'fixture'), 'test');
+  const run = cli(env, ['run', 'task']);
+  assert.equal(run.status, 0, run.stderr);
+  assert.equal(JSON.parse(run.stdout).home, old);
+  const native = join(temp, 'native-upgrade');
+  mkdirSync(native);
+  writeFileSync(join(native, 'fixture'), 'test');
+  writeFileSync(join(old, 'ligong-account.json'), JSON.stringify({ home: native }));
+  assert.equal(JSON.parse(cli(env, ['run', 'task']).stdout).home, native);
+});
+
 test('first terminal task prompts, signs in, and executes the original task once', {
   skip: process.platform !== 'linux' || spawnSync('script', ['--version']).status !== 0,
   timeout: 10000,
 }, async t => {
-  const proc = spawn('script', ['-qefc', 'exec "$NODE_BIN" bin/codex-ligong.js "original task"', '/dev/null'],
+  const proc = spawn('script', ['-qefc', 'exec "$NODE_BIN" bin/ligong.js "original task"', '/dev/null'],
     { cwd: temp, env: { ...process.env, NODE_BIN: process.execPath, XDG_CONFIG_HOME: join(temp,'pty') } });
   t.after(() => { if (proc.exitCode === null) proc.kill(); });
   let output = '', sent = false;
