@@ -1,54 +1,72 @@
-# codex-ligong
+![codex-ligong · 力工 — a workshop arm placing a terminal key](https://raw.githubusercontent.com/Djanghao/codex-ligong/main/docs/cover.webp)
 
-Give Codex a task from any shell-capable agent, script, or desktop app. Use `run` to work in a project or `ask` to get a text response. Includes the official Codex CLI as an npm dependency.
+Send Codex a task from your terminal, another agent, or a desktop app. Give it a repository to work in with `run`, or send it a piece of text with `ask`. The npm package includes the official Codex CLI.
 
-[中文说明](README.zh-CN.md)
+[中文说明](https://github.com/Djanghao/codex-ligong/blob/main/README.zh-CN.md)
 
-## Install and run
+## Run your first task
 
-Requires Node.js 18.18 or newer and a platform supported by the bundled Codex CLI.
+Install with Node.js 18.18 or newer on a platform supported by the bundled Codex CLI.
 
 ```sh
 npm install -g @djanghao/codex-ligong
+```
+
+From your project directory:
+
+```sh
 codex-ligong "Run the tests, fix the failures, and verify the changes"
 ```
 
-On the first interactive task, choose a login method and complete the official Codex sign-in. The original task continues after successful login. Subsequent calls reuse the selected credentials.
+On your first interactive run, choose a login method. Once you sign in, the task you entered continues. Later calls reuse the same login.
 
-## Workspace tasks
+## Choose how to call Codex
+
+| | Workspace task · `run` | Text request · `ask` |
+| --- | --- | --- |
+| Good for | Fixing a failing test, reviewing a repository | Translating a selection, rewriting a prompt |
+| Working context | Current directory, or the path supplied with `-C` | A fresh thread in a temporary directory |
+| With `--json` | One native Codex event per line (JSONL) | One JSON object containing `text` and `model` |
+
+### Work in a repository
 
 ```sh
-codex-ligong -C ./my-project --read-only "Explain how a request reaches the database"
+codex-ligong -C ./my-project --read-only "Trace a request from the HTTP handler to the database"
 codex-ligong run --model gpt-6.2-sol --effort high "Fix the failing integration test"
 codex-ligong run --json < task.txt
 ```
 
-Workspace tasks use `codex exec` in a fresh ephemeral session. The current directory is the default workspace. The default sandbox allows workspace writes. Use `--read-only` for analysis. Exit codes come from Codex, and `--json` sends native JSONL events to stdout. The default model and reasoning effort are `gpt-6.2-sol` and `low`. Select a model available to your account with `--model`.
+`run` is the default command. It starts an ephemeral `codex exec` session with workspace writes enabled. Add `--read-only` for analysis. The defaults are `gpt-6.2-sol` and `low` effort. Use `--model` to select a model available to your account.
 
-## Text requests
+### Get text back in a script
 
 ```sh
 printf '%s\n' 'Translate 明天见 into English.' | codex-ligong ask --json
 ```
 
-`ask` starts an ephemeral Codex app-server thread in a temporary directory, with a read-only sandbox and workspace environments disabled. It reads the prompt from an argument or stdin. The default output is the final text. JSON mode returns a single object such as `{"text":"See you tomorrow.","model":"gpt-6.2-sol"}`. Diagnostics go to stderr and failures return a nonzero exit code.
+Example output:
 
-## Authentication
+```json
+{"text":"See you tomorrow.","model":"gpt-6.2-sol"}
+```
 
-| Command | Action |
-|---|---|
-| `codex-ligong login` | Choose an authentication method in a terminal |
-| `codex-ligong login --device-auth` | Sign in with ChatGPT using a device code |
-| `codex-ligong login --browser` | Open the official browser sign-in flow |
-| `codex-ligong login --use-existing` | Select the native Codex login in `$CODEX_HOME` or `~/.codex` |
-| `printenv OPENAI_API_KEY \| codex-ligong login --with-api-key` | Supply an OpenAI API key on stdin |
-| `printenv CODEX_ACCESS_TOKEN \| codex-ligong login --with-access-token` | Supply an organization-issued Codex access token on stdin |
-| `codex-ligong status` | Show the active home and native Codex login status |
-| `codex-ligong --codex-home /path/to/profile "task"` | Use a specific Codex home for one invocation |
+`ask` accepts a prompt argument or reads stdin. Omit `--json` to get just the answer. Text requests use a read-only Codex app-server thread with workspace environments disabled. Both commands report errors on stderr and exit with a nonzero status on failure.
 
-The default dedicated home is `~/.config/codex-ligong`, or `$XDG_CONFIG_HOME/codex-ligong`. Existing Toolbox users keep their dedicated login. Codex stores and refreshes credentials. Choosing an existing login records its directory, so clients use the original credential store. Personal ChatGPT sign-in uses the selected workspace subscription. API key usage is billed to the corresponding API account.
+## Sign in
 
-JSON mode, redirected input/output, and `--non-interactive` skip the first-run prompt. A missing login produces a nonzero exit code with instructions on stderr. For workers attached to a pseudo-terminal, explicitly pass `--non-interactive`.
+| What you want to do | Command |
+| --- | --- |
+| Choose interactively | `codex-ligong login` |
+| Sign in on another device | `codex-ligong login --device-auth` |
+| Sign in using a browser | `codex-ligong login --browser` |
+| Reuse the native Codex login | `codex-ligong login --use-existing` |
+| Supply an OpenAI API key | `printenv OPENAI_API_KEY \| codex-ligong login --with-api-key` |
+| Supply an organization-issued Codex access token | `printenv CODEX_ACCESS_TOKEN \| codex-ligong login --with-access-token` |
+| Check the selected home and login status | `codex-ligong status` |
+
+The dedicated account lives in `~/.config/codex-ligong` (or under `$XDG_CONFIG_HOME`). Codex manages the credentials and their renewal. `--use-existing` selects the native home at `$CODEX_HOME` or `~/.codex`. To select a home for a single command, pass `--codex-home /path/to/profile`. ChatGPT sign-in uses the selected workspace subscription. API key usage is billed to the corresponding API account.
+
+**For agents and CI.** JSON mode and redirected input or output skip the sign-in prompt. If the agent allocates a pseudo-terminal, pass `--non-interactive` for the same behavior. A missing login returns a nonzero exit code and a message on stderr.
 
 ## Develop
 
