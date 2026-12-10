@@ -1,0 +1,13 @@
+{
+  "name": "@djanghao/codex-ligong",
+  "version": "0.1.0",
+  "description": "Delegate workspace tasks or text requests to Codex from any shell-capable agent.",
+  "type": "module",
+  "bin": { "codex-ligong": "bin/codex-ligong.js" },
+  "files": ["bin/", "src/", "README.zh-CN.md"],
+  "engines": { "node": ">=18.18" },
+  "scripts": { "test": "node --test" },
+  "dependencies": { "@openai/codex": "0.175.0" },
+  "repository": { "type": "git", "url": "git+https://github.com/Djanghao/codex-ligong.git" },
+  "publishConfig": { "access": "public", "registry": "https://registry.npmjs.org/" }
+}
