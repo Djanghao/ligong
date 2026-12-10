@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -34,10 +34,12 @@ if (args.includes('login')) {
     if (method === 'initialize') send({id, result:{}});
     if (method === 'thread/start') send({id, result:{thread:{id:'t'},model:params.model}});
     if (method === 'turn/start') {
+      if (process.env.FIXTURE_TURN_FILE) fs.writeFileSync(process.env.FIXTURE_TURN_FILE, JSON.stringify(params));
       send({method:'item/completed',params:{threadId:'t',turnId:'u',item:{type:'agentMessage',phase:'final_answer',text:params.input[0].text}}});
       send({method:'item/completed',params:{threadId:'t',turnId:'u',item:{type:'agentMessage',phase:'commentary',text:'exclude'}}});
       send({id,result:{turn:{id:'u'}}});
-      send({method:'turn/completed',params:{threadId:'t',turn:{id:'u',status:'completed'}}});
+      setTimeout(() => send({method:'turn/completed',params:{threadId:'t',turn:{id:'u',status:'completed'}}}),
+        Number(process.env.FIXTURE_DELAY_MS || 0));
     }
   });
 }
@@ -81,6 +83,39 @@ test('existing login selection persists, explicit home remains per-invocation, a
   const result = cli(env, ['ask', '--json', '--model', 'openai/sample'], 'text from stdin');
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(JSON.parse(result.stdout), { text: 'text from stdin', model: 'sample' });
+});
+
+test('ask and run forward model-specific effort; default is omitted', () => {
+  const home = join(temp, 'effort');
+  mkdirSync(home);
+  writeFileSync(join(home, 'fixture'), 'test');
+  const env = { FIXTURE_TURN_FILE: join(home, 'turn.json') };
+  for (const level of [undefined, 'default', 'max', 'ultra', 'new-model-level']) {
+    const options = ['--codex-home', home, ...(level ? ['--effort', level] : [])];
+    const expected = level === 'default' ? undefined : (level ?? 'low');
+    const ask = cli(env, ['ask', ...options, 'test']);
+    assert.equal(ask.status, 0, ask.stderr);
+    assert.equal(JSON.parse(readFileSync(env.FIXTURE_TURN_FILE)).effort, expected);
+    const run = cli(env, ['run', ...options, 'test']);
+    assert.equal(run.status, 0, run.stderr);
+    const overrides = JSON.parse(run.stdout).args.filter(arg => arg.startsWith('model_reasoning_effort='));
+    assert.deepEqual(overrides, expected ? ['model_reasoning_effort=' + JSON.stringify(expected)] : []);
+  }
+});
+
+test('ask waits for a slow turn to complete', () => {
+  const home = join(temp, 'slow-turn');
+  mkdirSync(home);
+  writeFileSync(join(home, 'fixture'), 'test');
+  // Accelerate timers in both the CLI and fixture. A 200-second turn takes 200 ms.
+  const clock = join(home, 'clock.cjs');
+  writeFileSync(clock, `const timer = global.setTimeout;
+global.setTimeout = (fn, ms, ...args) => timer(fn, Math.ceil(ms / 1000), ...args);`);
+  const env = { NODE_OPTIONS: '--require ' + JSON.stringify(clock), FIXTURE_DELAY_MS: '200000' };
+  const result = cli(env, ['ask', '--codex-home', home, '--model', 'gpt-6.2-astra', '--effort', 'max',
+    '--json', 'finished']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout), { text: 'finished', model: 'gpt-6.2-astra' });
 });
 
 test('renamed CLI reuses the previous dedicated login and native account selection', () => {

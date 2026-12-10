@@ -1,6 +1,6 @@
 {
   "name": "@djanghao/ligong",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Delegate workspace tasks or text requests from any shell-capable agent. Includes a Codex backend.",
   "type": "module",
   "bin": { "ligong": "bin/ligong.js" },

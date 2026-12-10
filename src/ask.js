@@ -66,15 +66,9 @@ export async function ask(profile, request) {
     const child = start(profile, [...flags, 'app-server'], { cwd, stdio: ['pipe', 'pipe', 'ignore'] });
     const ended = finished(child);
     child.stdin.on('error', () => {});
-    let expired = false;
-    const timeout = setTimeout(() => { expired = true; child.kill('SIGTERM'); }, 165_000);
     try {
       return await conversation(child, request, cwd);
-    } catch (err) {
-      if (expired) throw new Error('Codex response timed out.');
-      throw err;
     } finally {
-      clearTimeout(timeout);
       child.stdin.end();
       child.kill('SIGTERM');
       await ended;

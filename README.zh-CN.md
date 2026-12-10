@@ -52,6 +52,12 @@ printf '%s\n' '把「明天见」翻译成英文。' | ligong ask --json
 
 `ask` 可以从命令参数或标准输入读取提示词，省略 `--json` 即可直接获得正文。Toolbox 用这个接口把选中文字发给 Codex，再把 `text` 显示在弹窗里。两种模式遇到错误都会把原因写到标准错误，并返回非零退出码。
 
+`ask` 和 `run` 都会把 `--effort` 传给 Codex。可以使用所选模型支持的任意档位，例如 `gpt-6.2-astra` 的 `max` 或 `ultra`。省略参数时沿用 `low`，传入 `--effort default` 时由 Codex 决定。`ask` 会等待模型完成，力工本身没有总时限。按 Ctrl+C 可以取消。
+
+```sh
+ligong ask --model gpt-6.2-astra --effort max --json < prompt.txt
+```
+
 ## 登录与账号
 
 | 想做什么 | 命令 |

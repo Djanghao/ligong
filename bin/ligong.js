@@ -16,7 +16,8 @@ ligong status                  Show credential location and login status
 -C, --cwd DIR        Workspace for run (default: current directory)
 --read-only          Run without workspace writes
 --model NAME         Model (default: gpt-6.2-sol)
---effort LEVEL       default | low | medium | high | xhigh (default: low)
+--effort LEVEL       Model-supported level, e.g. low, medium, high, xhigh, max, ultra
+                     Omit for low; use default for the model's default
 --json               run: JSONL events; ask: {"text": "...", "model": "..."}
 --codex-home DIR     Use a specific Codex profile for this invocation
 --non-interactive    Return an error if login is required
@@ -56,8 +57,9 @@ async function main() {
   const prompt = positionals[0];
   if ((prompt === undefined && process.stdin.isTTY) || (prompt !== undefined && !prompt.trim())) throw new Error('Supply a task or pipe one on stdin.');
   const model = (values.model ?? 'gpt-6.2-sol').trim().replace(/^(openai|openai-codex)\//, '');
-  const effort = values.effort ?? 'low';
-  if (!model || !['default', 'low', 'medium', 'high', 'xhigh'].includes(effort)) throw new Error('Invalid model or reasoning effort.');
+  const effort = (values.effort ?? 'low').trim();
+  if (!model) throw new Error('Supply a non-empty model name.');
+  if (!effort) throw new Error('Supply a non-empty reasoning effort.');
   if (command === 'ask' && (values.cwd || values['read-only'])) throw new Error('Workspace options apply to run only.');
 
   const profile = await ensureLogin(override, terminal() && !values.json && !values['non-interactive']);

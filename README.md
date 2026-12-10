@@ -52,6 +52,12 @@ Example output:
 
 `ask` accepts a prompt argument or reads stdin. Omit `--json` to get just the answer. Text requests use a read-only Codex app-server thread with workspace environments disabled. Both commands report errors on stderr and exit with a nonzero status on failure.
 
+Both commands pass `--effort` to Codex. Use a level supported by your chosen model, such as `max` or `ultra` on `gpt-6.2-astra`. Omitting the flag selects `low`. Passing `--effort default` leaves the choice to Codex. Ligong waits for `ask` to finish without a time limit. Press Ctrl+C to cancel.
+
+```sh
+ligong ask --model gpt-6.2-astra --effort max --json < prompt.txt
+```
+
 ## Sign in
 
 | What you want to do | Command |
