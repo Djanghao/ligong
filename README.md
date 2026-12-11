@@ -20,6 +20,16 @@ ligong "Run the tests, fix the failures, and verify the changes"
 
 On your first interactive run, choose a login method. Once you sign in, the task you entered continues. Later calls reuse the same login.
 
+## Use from Gemini
+
+Install the [Ligong agent skill](skills/ligong/SKILL.md) in Gemini CLI after setting up the CLI and Codex login above.
+
+```sh
+gemini skills install https://github.com/Djanghao/ligong.git --path skills/ligong
+```
+
+In Gemini, try “Use Ligong to review how this project handles cancellation. Cite the relevant code and leave the files untouched.” The skill selects a read-only Codex run for this review. For other agents that discover skills in `~/.agents/skills/`, copy the `skills/ligong` folder there from a checkout.
+
 ## Choose how to call Codex
 
 | | Workspace task · `run` | Text request · `ask` |

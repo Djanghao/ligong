@@ -20,6 +20,16 @@ ligong "运行测试，修复失败的用例，再验证一遍"
 
 首次在终端使用时会提示选择登录方式。授权完成后，力工会继续执行刚才的任务。后续调用复用同一份登录。
 
+## 在 Gemini 里使用
+
+装好 Ligong 并登录 Codex 后，在 Gemini CLI 中安装[英文版 Ligong skill](skills/ligong/SKILL.md)。
+
+```sh
+gemini skills install https://github.com/Djanghao/ligong.git --path skills/ligong
+```
+
+在 Gemini 里可以说「用 Ligong 审查这个项目如何处理取消请求，给出代码位置，保持文件只读」。Gemini 会按 skill 的指引发起只读审查。其他从 `~/.agents/skills/` 发现技能的客户端，也可以从仓库复制 `skills/ligong` 文件夹到该目录。
+
 ## 两种调用方式
 
 | | 项目任务 · `run` | 文本请求 · `ask` |
